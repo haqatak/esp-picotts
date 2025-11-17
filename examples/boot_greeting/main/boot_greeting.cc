@@ -1,4 +1,4 @@
-#include "picotts.h"
+#include "espeak_ng.h"
 #include <driver/i2c_master.h>
 #include "nau88c22.hh"
 #include <freertos/FreeRTOS.h>
@@ -18,7 +18,7 @@ constexpr gpio_num_t PIN_I2S_ADC = (gpio_num_t)47;
 constexpr gpio_num_t PIN_I2S_BCLK = (gpio_num_t)48;
 constexpr i2c_port_t I2C_PORT{I2C_NUM_0};
 
-const char greeting[] = "Hallo Läbäthom a s f r 3 4 6 ist bereit";
+const char greeting[] = "Hallo, verden. Jeg er en talende robot.";
 nau88c22::M *codec;
 
 extern "C" void on_samples(int16_t *buf, unsigned count)
@@ -47,14 +47,13 @@ extern "C" void app_main()
   codec = new nau88c22::M(i2c_master_handle, PIN_I2S_MCLK, PIN_I2S_BCLK, PIN_I2S_FS, PIN_I2S_DAC, 127, 16000);
   codec->Init();
 
- unsigned prio = uxTaskPriorityGet(NULL);
-  if (picotts_init(prio, on_samples, TTS_CORE))
+  if (espeak_ng_init(on_samples))
   {
-    picotts_add(greeting, sizeof(greeting));
+    espeak_ng_add(greeting);
 
     vTaskDelay(pdMS_TO_TICKS(10000));
 
-    picotts_shutdown();
+    espeak_ng_shutdown();
   }
   else
   {
